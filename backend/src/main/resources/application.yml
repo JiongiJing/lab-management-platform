@@ -1,0 +1,136 @@
+spring:
+  application:
+    name: lab-management-platform
+
+  # 数据库配置
+  datasource:
+    url: jdbc:postgresql://localhost:5432/lab_management
+    username: postgres
+    password: password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: validate  # 生产环境使用validate，开发环境可以用update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+    show-sql: false
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 200MB
+
+  # Redis配置
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+
+  # 缓存配置
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000  # 1小时
+      cache-null-values: false
+
+# 应用配置
+app:
+  # JWT配置
+  jwt:
+    secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production}
+    expiration: 86400000  # 24小时
+    refresh-expiration: 604800000  # 7天
+
+  # 文件存储配置
+  storage:
+    type: minio  # minio或s3
+    minio:
+      endpoint: http://localhost:9000
+      access-key: ${MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${MINIO_SECRET_KEY:minioadmin}
+      bucket-name: lab-materials
+      region: us-east-1
+      secure: false
+    s3:
+      # AWS S3配置（如果使用S3）
+      endpoint: https://s3.amazonaws.com
+      access-key: ${AWS_ACCESS_KEY}
+      secret-key: ${AWS_SECRET_KEY}
+      bucket-name: lab-materials
+      region: us-east-1
+
+  # 安全配置
+  security:
+    password:
+      strength: medium  # weak, medium, strong
+      expiration-days: 90
+      history-size: 5
+    mfa:
+      enabled: false
+      issuer: LabManagementPlatform
+
+  # 实验室默认配置
+  lab:
+    default-settings:
+      allow-external-collaboration: false
+      default-material-security-level: INTERNAL
+      retention-policy:
+        paper: 10  # 文章保留10年
+        project: 15  # 项目保留15年
+      ai-features-enabled: true
+
+# 日志配置
+logging:
+  level:
+    com.labmanagement: DEBUG
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/application.log
+    max-size: 10MB
+    max-history: 30
+
+# 服务器配置
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+
+# OpenAPI文档配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  packages-to-scan: com.labmanagement.interfaces
+  paths-to-match: /api/**
